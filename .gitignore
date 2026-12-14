@@ -1,0 +1,26 @@
+# Local tools, compiler output and browser checks
+/tmp/
+/output/
+/.playwright-cli/
+__pycache__/
+*.py[cod]
+.venv/
+*.zip
+*.map
+*.elf
+.DS_Store
+Thumbs.db
+
+# Local reruns, trial data and device captures
+/my_run/
+/quick/
+/trial/
+/inference*/
+USB_*_sensors.csv
+USB_*_events.json
+USB_*_frames.bin
+BLE_*_sensors.csv
+BLE_*_events.json
+BLE_*_frames.bin
+.env
+.env.*

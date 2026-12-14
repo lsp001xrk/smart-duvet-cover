@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>智能被子 · 睡姿与翻身仿真</title>
+<style>
+:root{--ink:#102f49;--muted:#4c667a;--line:#cfdee6;--ice:#f2f7fa;--teal:#087969;--iris:#5d63a6;--rust:#b34d35}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--ice);font:15px/1.6 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1140px,94%);margin:0 auto 54px}button,select{font:inherit;color:inherit;background:white;border:1px solid #bacfdc;padding:6px 13px;border-radius:7px;cursor:pointer;touch-action:manipulation}
+button:hover,select:hover{border-color:var(--teal);color:var(--teal)}:focus-visible{outline:3px solid #dd9020;outline-offset:3px}
+button:disabled{cursor:default;opacity:.4}h1,h2,h3,p,figure{margin:0}h1{font-size:clamp(24px,3vw,33px);line-height:1.25;letter-spacing:.02em;font-weight:650}h2{font-size:21px}h3{font-size:17px}
+header,.flex,.settings,.controls,.legend,.switch{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.between{justify-content:space-between}header{padding:30px 0 17px}header p{color:var(--muted);margin-top:7px;font-size:14px}.switch{gap:0;border:1px solid #b2cad8;border-radius:8px;overflow:hidden}.switch button{border-radius:0;border:0;padding:7px 16px}
+button[aria-pressed=true]{background:var(--ink);color:white}select{padding-right:24px}
+.note{color:#31556d;margin:0 0 13px;display:flex;gap:9px;align-items:baseline;font-size:14px}.note:before{content:"";width:8px;height:8px;flex:none;background:#068674;border-radius:50%}
+.viewer{background:white;border-radius:17px;overflow:hidden;border:1px solid var(--line)}
+.live{display:grid;grid-template-columns:38% 62%;min-height:398px}
+.fabric{background:#e1eef3;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px 8px}
+#map{width:100%;max-width:410px;height:auto;display:block}.fabric figcaption{font-size:13px;text-align:center;color:var(--muted);margin-top:4px}
+#map .node{cursor:pointer;outline-offset:1px}
+.console{padding:25px 30px 18px;min-width:0}
+.time{font-size:25px;font-weight:600;letter-spacing:.025em}.fine,small{font-size:13px;color:var(--muted);line-height:1.6}
+.readout{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:13px 0;border-block:1px solid var(--line);margin:12px 0}
+.readout b{font-size:21px;display:block;font-weight:600}
+#eventNote{margin:4px 0 10px;min-height:25px}#status{color:var(--teal)}#status.bad{color:var(--rust)}
+#wave{display:block;width:100%;height:96px;cursor:crosshair;margin:4px 0 8px}.controls{gap:6px;margin:8px 0 0}.controls button{font-size:13px;padding:5px 10px}
+.measure{color:#25536b;font-size:14px}.controls .error{color:var(--rust)}
+.night{padding:18px 28px 17px;background:var(--ink);color:white}.legend{font-size:13px;gap:15px}.legend span:before{content:"";display:inline-block;height:9px;width:13px;margin-right:6px;background:var(--c);border-radius:2px}
+.scrub{display:grid;grid-template-columns:46px 1fr;gap:5px 8px;position:relative;align-items:center;margin:10px 0 2px;font-size:13px}
+.strip{width:100%;height:18px;display:block;border-radius:3px;cursor:crosshair}input{display:block;accent-color:#a6f2e4;width:100%;margin:0;cursor:pointer;height:18px}
+#marker{position:absolute;top:-2px;bottom:22px;width:2px;background:#fff;box-shadow:0 0 0 1px #102f49;pointer-events:none}#ticks{display:flex;justify-content:space-between;margin-left:54px;font-size:12px;color:#c4d7e4}
+section.summary{margin:30px 0 10px}section.summary p{margin:6px 0 13px;color:var(--muted)}.panel{padding:19px 24px;background:white;border-radius:12px;border:1px solid var(--line)}
+.columns{display:grid;grid-template-columns:1.05fr 1fr;gap:24px;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap}
+td,th{padding:9px 10px;text-align:right;border-bottom:1px solid #e1ebef}
+th{font-size:13px;color:var(--muted);font-weight:500}td:first-child,th:first-child{text-align:left}
+tbody tr:last-child td{border-bottom:none}tr.pick{background:#e5f6f1;font-weight:600;color:#045e54}
+.scroll{overflow:auto}.columns>div{min-width:0}.columns .fine{margin-top:12px}
+#cm td,#cm th{padding:7px 6px}#cm{margin-top:9px}
+#findings{margin:3px 0 0;padding-left:20px}#findings li{padding:5px 0}
+footer{margin:16px 0 0;color:var(--muted);font-size:13px}
+@media(max-width:900px){.live{grid-template-columns:39% 61%}.console{padding:18px}.readout b{font-size:18px}.columns{grid-template-columns:1fr;gap:14px}.panel{padding:14px}.controls button{padding:5px 9px}}
+@media(max-width:700px){body{font-size:14px}header{padding-top:19px}.live{display:flex;flex-direction:column}.console{padding:13px 14px}.time{font-size:22px}#map{max-width:332px}.fabric{padding:6px}.legend{gap:9px;font-size:12px}.night{padding:15px 12px}.note{font-size:13px}.controls button{padding:6px 9px}.switch button{padding:7px 12px}td,th{padding:8px 7px}.readout b{font-size:17px}.readout{margin:10px 0}.scrub{grid-template-columns:32px 1fr}#ticks{margin-left:40px}}
+@media print{.viewer,.panel,table{break-inside:avoid}body{background:white;-webkit-print-color-adjust:exact;print-color-adjust:exact}.settings,.controls,input{display:none}.columns{display:block}.columns>div{margin:10px 0}}
+</style>
+<main>
+<header>
+<div><h1>智能被子 · 睡姿与翻身仿真</h1><p id="intro"></p></div>
+<div class="settings">
+<div class="switch" aria-label="传感器布局"><button id="six" aria-pressed="true">6 点</button><button id="twelve" aria-pressed="false">12 点</button></div>
+<select id="case" aria-label="覆盖场景"><option value="base">正常覆盖</option><option value="shift">仅横移 18 cm</option><option value="loose">仅松被</option><option value="slip">横移且松被</option><option value="sym">无左右线索</option></select>
+</div>
+</header>
+<p class="note" id="explain"></p>
+<div class="viewer">
+<div class="live">
+<figure class="fabric">
+<svg id="map" viewBox="0 0 410 343" role="group" aria-label="被面俯视图，各点横向倾角"></svg>
+<div id="xyz" class="measure"></div><figcaption>点选传感器查看三轴均值。角度为该秒的横向倾角估计。</figcaption>
+</figure>
+<div class="console">
+<div class="flex between"><h2>首夜回放 <small>· 个体 01</small></h2><span class="time" id="clock"></span></div>
+<div class="readout">
+<div><small>模拟真值</small><b id="true"></b></div><div><small>睡姿估计</small><b id="est"></b></div><div><small>翻身检测</small><b id="status"></b></div>
+</div>
+<p id="eventNote"></p>
+<div class="flex between fine"><span>被面活动强度 · mg</span><span id="strength"></span></div>
+<canvas id="wave" aria-label="当前时刻前后各 45 秒的活动强度，虚线为启动阈值"></canvas>
+<div class="controls">
+<button id="prev" aria-label="上一次动作">上一次</button><button id="next">下一次动作</button>
+<button id="turn">跳到翻身</button><button id="tug">跳到拉被</button><button class="error" id="miss">查看误判</button>
+</div>
+</div>
+</div>
+<div class="night">
+<div class="flex between"><h3>整夜睡姿</h3><div class="legend" id="legend"></div></div>
+<div class="scrub"><span>真值</span><canvas id="truthStrip" class="strip"></canvas><span>估计</span><canvas id="predStrip" class="strip"></canvas><span></span><input id="cursor" type="range" min="0" step="1" aria-label="回放时间"><div id="marker"></div></div>
+<div id="ticks"></div>
+</div>
+</div>
+<section class="summary">
+<h2 id="alltitle"></h2>
+<p id="allnote"></p>
+<div class="panel scroll">
+<table><thead><tr><th>覆盖场景</th><th>睡姿准确率</th><th>睡姿宏 F1</th><th>翻身精确率</th><th>翻身召回率</th><th>翻身 F1</th><th>误报 / 夜</th><th>动作召回率</th></tr></thead><tbody id="table"></tbody></table>
+</div>
+<div class="columns">
+<div class="panel"><h3 id="details"></h3><ul id="findings"></ul></div>
+<div class="panel"><h3>睡姿混淆矩阵</h3><div class="scroll"><table id="cm"></table></div><p class="fine">每格为 5 秒窗口数，行为模拟真值，列为分类结果。颜色越深，表示该行占比越高。</p></div>
+</div>
+<h2>正常覆盖下的布点比较</h2><p>各布局复用同一晚的信号，分别训练。6 点比 8 点多覆盖膝部，点数和位置都会影响结果。</p>
+<div class="panel scroll"><table><thead><tr><th>点数</th><th>覆盖位置</th><th>睡姿准确率</th><th>翻身命中</th><th>翻身误报</th><th>翻身漏报</th><th>翻身 F1</th></tr></thead><tbody id="layouts"></tbody></table></div>
+</section>
+<footer id="foot"></footer>
+</main>
+<script>
+const M=/*SUMMARY*/null,R=/*REPLAY*/null;
+</script>
+<script>
+const $=id=>document.getElementById(id),put=(id,s)=>$(id).textContent=s;
+const labels=['仰卧','左侧卧','右侧卧','俯卧','动作中'],colors=['#8ab9f5','#3ac7ad','#c1a4fc','#ffbd76','#edf5fa'];
+const names={base:'正常覆盖',shift:'仅横移 18 cm',loose:'仅松被',slip:'横移且松被',sym:'无左右线索'};
+const notes={base:'假设被子随身体起伏，侧卧时膝部倾向面朝的一侧。切换场景可以比较同一时刻的信号。',shift:'身体与被子中线额外错开 18 cm，褶皱和贴合程度保持不变。',loose:'被子与身体贴合变差，表面起伏、动作传递减弱，褶皱变大。没有额外横移。',slip:'相对中线额外横移 18 cm，同时降低贴合度。此时布面变化不能可靠代表身体姿态。',sym:'去掉膝部朝向假设。左侧卧和右侧卧具有相同的几何分布，方向判断应接近随机。'};
+const pad=n=>String(n).padStart(2,'0'),time=t=>pad(Math.floor(t/3600))+':'+pad(Math.floor(t/60)%60)+':'+pad(t%60),pct=x=>(x*100).toFixed(1)+'%';
+const fmt=n=>n.toLocaleString('zh-CN'),T=M.seconds,read=s=>new Int16Array(Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer);
+let count=6,scene='base',chosen=1,sec=null,source,night,nodes,acc,activity,log,estimated,lo,hi;
+const at=e=>e[0]??e[5],to=e=>e[1]??e[6],mid=e=>Math.floor((at(e)+to(e)-1)/2);
+const isMiss=e=>['漏报','误报'].includes(e[9]);
+$('cursor').max=T-1;
+put('intro','单人单被  ·  '+M.hz+' Hz 三轴加速度  ·  合成数据，未做真人验证');
+$('legend').innerHTML=labels.map((s,i)=>'<span style="--c:'+colors[i]+'">'+s+'</span>').join('');
+function mapInit(){
+ let svg='<defs><linearGradient id="cotton" x2=".9" y2="1"><stop stop-color="#fbfefe"/><stop offset="1" stop-color="#b8d7e4"/></linearGradient><pattern id="seam" width="65" height="70" patternUnits="userSpaceOnUse" patternTransform="translate(34,3)"><path d="M0 0H65V70" stroke="#8cb2c5" fill="none" stroke-width="2.4" opacity=".6" stroke-dasharray="3 3"/></pattern></defs>';
+ svg+='<g fill="#486b81" font-size="12" text-anchor="middle"><text x="195" y="16">被头</text><text x="195" y="337">向脚端</text></g>';
+ svg+='<rect x="45" y="31" width="304" height="286" rx="20" fill="#a2c6d4"/><rect x="42" y="27" width="306" height="286" rx="20" fill="url(#cotton)" stroke="#8cb2c5"/><rect x="51" y="35" width="288" height="270" rx="13" fill="url(#seam)" stroke="#96b8cb" stroke-dasharray="3,3"/>';
+ svg+='<path d="M195 30V310" stroke="#4c7e98" stroke-dasharray="5 4" opacity=".65"/>';
+ for(let r=0;r<3;r++){
+  let y=83+88*r;
+  svg+='<g fill="#345a72" font-size="13" text-anchor="middle"><text x="20" y="'+(y+5)+'">'+['胸','髋','膝'][r]+'</text><text x="380" y="'+(y+5)+'">'+[18,48,78][r]+' cm</text></g>';
+  svg+='<path d="M42 '+y+'H348" stroke="#648ca3" stroke-dasharray="2 4" opacity=".7"/>';
+ }
+ for(let i of nodes){
+  const x=87+(i%4)*72,y=83+Math.floor(i/4)*88;
+  svg+='<g class="node" id="s'+i+'" data-i="'+i+'" role="button" tabindex="0" aria-label="传感器 S'+pad(i+1)+'" transform="translate('+x+' '+y+')"><circle r="29" fill="#fff" stroke="#7d9fae" stroke-width="1.3"/><path d="M-18 0H18" stroke="#90b0bd" stroke-dasharray="2 2"/><path class="rod" d="M-16 0H16" stroke-width="3.3" stroke="#087969" stroke-linecap="round"/><text text-anchor="middle" font-size="10" fill="#38566c" y="-33">S'+pad(i+1)+'</text><text class="angle" text-anchor="middle" font-size="12" font-weight="600" fill="#12364e" y="21"></text></g>';
+ }
+ $('map').innerHTML=svg;
+ document.querySelectorAll('.node').forEach(g=>{
+   const select=()=>{chosen=Number(g.dataset.i);drawMap()};
+   g.onclick=select;g.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();select()}};
+ });
+}
+function drawMap(){
+ for(let i of nodes){
+   const k=sec*36+i*3,a=acc[k],b=acc[k+1],c=acc[k+2],ang=Math.round(180/Math.PI*Math.atan2(a,Math.hypot(b,c)));
+   const g=$('s'+i),circle=g.querySelector('circle');
+   circle.setAttribute('stroke',chosen===i?'#00715f':'#86aabc');
+   circle.setAttribute('stroke-width',chosen===i?'3':'1.3');
+   circle.setAttribute('fill',chosen===i?'#d8fff1':'white');
+   g.querySelector('.rod').setAttribute('transform','rotate('+(-ang)+')');
+   g.querySelector('.angle').textContent=(ang>0?'+':'')+ang+'°';
+   if(chosen===i) put('xyz','S'+pad(i+1)+'　X '+a+'　Y '+b+'　Z '+c+' mg');
+ }
+}
+function prepare(id){
+ const c=$(id),w=c.clientWidth,h=c.clientHeight,d=window.devicePixelRatio||1;
+ c.width=Math.round(w*d);c.height=Math.round(h*d);
+ const ctx=c.getContext('2d');ctx.scale(d,d);return {ctx,w,h};
+}
+function strips(){
+ for(let [id,str] of [['truthStrip',source.truth],['predStrip',estimated]]){
+  const {ctx,w,h}=prepare(id);
+  let a=0;
+  for(let i=1;i<=T;i++) if(str[i]!==str[a]){
+   ctx.fillStyle=colors[+str[a]];ctx.fillRect(a*w/T,0,Math.max((i-a)*w/T,.55),h);a=i;
+  }
+ }
+ let m=window.innerWidth<550?4:8;
+ $('ticks').innerHTML=Array.from({length:m+1},(_,i)=>'<span>'+time(Math.round(i*T/m)).slice(0,T<600?8:5)+'</span>').join('');
+}
+function wave(){
+ const {ctx,w,h}=prepare('wave');
+ lo=Math.max(0,sec-45);hi=Math.min(T-1,sec+45);
+ let ymax=Math.max(80,Math.max(...activity.subarray(lo,hi+1))*1.2);
+ const x=i=>(i-lo)/(hi-lo)*w,y=a=>(h-21)*(1-a/ymax)+2;
+ ctx.fillStyle='#f2f7fa';ctx.fillRect(0,0,w,h-18);
+ ctx.fillStyle='#b9e9de';ctx.strokeStyle='#087969';ctx.lineWidth=2;
+ ctx.beginPath();ctx.moveTo(0,y(0));
+ for(let i=lo;i<=hi;i++)ctx.lineTo(x(i),y(activity[i]));
+ ctx.lineTo(w,y(0));ctx.fill();ctx.stroke();
+ ctx.strokeStyle='#b34d35';ctx.lineWidth=1;ctx.setLineDash([4,4]);
+ ctx.beginPath();ctx.moveTo(0,y(M.motion_g*1000));ctx.lineTo(w,y(M.motion_g*1000));ctx.stroke();ctx.setLineDash([]);
+ ctx.strokeStyle='#102f49';ctx.beginPath();ctx.moveTo(x(sec),3);ctx.lineTo(x(sec),y(0));ctx.stroke();
+ ctx.fillStyle='#102f49';ctx.beginPath();ctx.arc(x(sec),y(activity[sec]),4,0,2*Math.PI);ctx.fill();
+ ctx.font='12px Segoe UI';ctx.fillStyle='#486277';ctx.fillText(time(lo),0,h-2);ctx.textAlign='right';ctx.fillText(time(hi),w,h-2);
+ ctx.textAlign='center';ctx.fillText('阈值 '+Math.round(M.motion_g*1000)+' mg',w/2,h-2);
+}
+function mark(){
+ const s=$('truthStrip');$('marker').style.left=(s.offsetLeft+s.clientWidth*sec/(T-1))+'px';
+}
+function seek(t){
+ sec=Math.min(T-1,Math.max(0,Math.round(t)));$('cursor').value=sec;
+ const real=+source.truth[sec],p=estimated[sec],e=log.find(e=>at(e)<=sec&&to(e)>sec);
+ put('clock',time(sec));put('strength','当前 '+activity[sec]+' mg');
+ put('true',e?e[2]:labels[real]);put('est',labels[p]);
+ let status='无翻身',note='当前 5 秒窗口的二类估计为'+(night.binary[Math.floor(sec/M.epoch)]==='1'?'侧卧':'仰卧或俯卧')+'。';
+ if(e){
+  status=e[9]==='未判翻身'?'未判翻身':e[9];
+  note=(e[3]?e[3]+' → '+e[4]+'。':'')+(e[5]==null?'未检出动作。':'动作前后变化 '+e[8].toFixed(3)+' g，峰值 '+e[7].toFixed(1)+' mg。');
+ }else if(real!==4&&p!==4)note+=(real===p?'四类估计与真值一致。':'四类估计与真值不符。');
+ put('status',status);$('status').classList.toggle('bad',e&&isMiss(e));put('eventNote',note);
+ drawMap();mark();wave();
+}
+function row(arr,active=false){
+ return '<tr'+(active?' class="pick"':'')+'>'+arr.map(v=>'<td>'+v+'</td>').join('')+'</tr>';
+}
+function statistics(){
+ const m=M.cases[scene][count],turn=m.turn,base=m.baseline;
+ put('alltitle','全部 '+M.subjects+' 个模拟夜晚 · '+count+' 点');
+ put('allnote','每种场景 '+(T*M.subjects/3600).toFixed(1)+' 小时，复用同一批动作。睡姿只计无动作的 5 秒窗口，占 '+pct(m.coverage)+'。翻身按中点相差不超过 '+M.tolerance_s+' 秒一一匹配。');
+ $('table').innerHTML=Object.entries(names).map(([k,name])=>{
+  const d=M.cases[k][count];return row([name,pct(d.four.acc),pct(d.four.macro_f1),pct(d.turn.precision),pct(d.turn.recall),pct(d.turn.f1),(d.turn.fp/M.subjects).toFixed(1),pct(d.motion.recall)],k===scene);
+ }).join('');
+ put('details',names[scene]+' · '+count+' 点');
+ $('findings').innerHTML=[
+ '共 '+fmt(turn.tp+turn.fn)+' 次翻身，命中 '+turn.tp+' 次，漏报 '+turn.fn+' 次，误报 '+turn.fp+' 次。',
+ '在 '+m.tugs[0]+' 次拉被中，只检查变化幅度会误判 '+m.tugs[2]+' 次。增加前后姿势检查后，误判 '+m.tugs[1]+' 次。翻身召回率从 '+pct(base.recall)+' 变为 '+pct(turn.recall)+'。',
+ '记录到 '+m.local[1]+' / '+m.local[0]+' 次局部动作。动作指标还包含翻身和拉被。',
+ '侧卧真值中，有 '+pct(m.lr_fraction)+' 也被判为侧卧。仅看这些窗口，左右方向正确率为 '+pct(m.lr)+'。'
+ ].map(t=>'<li>'+t+'</li>').join('');
+ $('cm').innerHTML='<thead><tr><th>真值 / 估计</th>'+labels.slice(0,4).map(s=>'<th>'+s+'</th>').join('')+'</tr></thead><tbody>'+m.cm.map((line,i)=>{
+  const sum=line.reduce((a,b)=>a+b,0)||1;
+  return '<tr><td>'+labels[i]+'</td>'+line.map((v,j)=>'<td style="background:rgba('+(i===j?'36,169,145':'223,119,81')+','+(.04+.48*v/sum)+')">'+fmt(v)+'</td>').join('')+'</tr>';
+ }).join('')+'</tbody>';
+ const layout={4:'胸部一排',6:'胸髋膝各两点',8:'胸髋各四点',12:'胸髋膝各四点'};
+ $('layouts').innerHTML=Object.entries(M.cases.base).map(([n,m])=>row([n,layout[n],pct(m.four.acc),m.turn.tp,m.turn.fp,m.turn.fn,pct(m.turn.f1)],+n===count)).join('');
+ put('foot','种子 '+M.seed+'  ·  训练 '+M.train+' 个虚拟个体，测试 '+M.subjects+' 个不同个体。所有结果基于同一套几何与扰动假设，不代表真人准确率。上方时间条按秒绘制，估计轨的动作来自检测器。');
+}
+function change(){
+ scene=$('case').value;source=R[scene];night=source[count];nodes=M.layouts[count];log=night.events;
+ acc=read(source.sensors);activity=read(night.energy);
+ if(!nodes.includes(chosen))chosen=1;
+ estimated=Array.from(night.pred).flatMap(x=>Array(M.epoch).fill(+x));
+ log.forEach(e=>{if(e[5]!=null)estimated.fill(4,e[5],e[6])});
+ $('six').setAttribute('aria-pressed',count===6);$('twelve').setAttribute('aria-pressed',count===12);
+ put('explain',notes[scene]);
+ for(let [id,ok] of Object.entries({prev:()=>true,next:()=>true,turn:e=>e[2]==='翻身',tug:e=>e[2]==='拉被',miss:isMiss})){
+   const matches=log.filter(ok);if(id==='prev')matches.reverse();
+   $(id).disabled=!matches.length;
+   $(id).onclick=()=>seek(mid(matches.find(e=>id==='prev'?mid(e)<sec:mid(e)>sec)||matches[0]));
+ }
+ mapInit();statistics();strips();const first=log.find(e=>e[2]==='翻身')||log[0];
+ seek(sec??(first?mid(first):0));
+}
+$('case').onchange=change;$('six').onclick=()=>{count=6;change()};$('twelve').onclick=()=>{count=12;change()};
+$('cursor').oninput=e=>seek(+e.target.value);
+$('wave').onclick=e=>seek(lo+(hi-lo)*e.offsetX/e.target.clientWidth);
+for(let id of ['predStrip','truthStrip'])$(id).onclick=e=>seek(T*e.offsetX/e.target.clientWidth);
+window.addEventListener('resize',()=>{strips();mark();wave()});
+change();
+</script>
+</html>

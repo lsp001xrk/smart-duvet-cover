@@ -1,0 +1,3 @@
+c2eb4bf1bb7d8b529b00770f720404d399359e5efb6d6e36da6d20742dd5d5eb  release/CoverLab-C3-4M.bin
+4b2bf63a917bb393f8e28da225a5ad9ce67d198038e1e0e63e836ffa43ab0532  firmware/CoverLab/CoverLab.ino
+990b184de11f2dfcc63885e5b3190463fd3dcab440dc1c44dc4ea20b0360cbd5  firmware/CoverLab/packet.h

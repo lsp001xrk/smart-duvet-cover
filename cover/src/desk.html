@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>被套实验台 · CoverLab</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff4f7;color:#143654;font:15px/1.55 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1180px,95%);margin:auto;padding:24px 0 32px}
+h1,h2,h3,p,figure{margin:0}h1{font-size:28px;letter-spacing:.03em}h2{font-size:19px}h3{font-size:16px}
+header,.line,.buttons,.bar,.sensors{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+header,.line,.bar{justify-content:space-between}header{margin-bottom:18px}
+small,.sub{font-size:13px;font-weight:400;color:#49657c}
+button,select,a{font:inherit;color:inherit}button,select{cursor:pointer;background:#fff;border:1px solid #b3c9d7;padding:7px 13px;border-radius:7px}
+button:hover,select:hover{border-color:#086f67;color:#086f67}button:disabled{opacity:.53;cursor:default}
+[hidden]{display:none!important}.primary,button.primary:hover{background:#126e66;color:#fff;border-color:#126e66}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #d88032;outline-offset:3px}
+a{color:#086f67;text-decoration-thickness:1px;text-underline-offset:4px}
+.unit{overflow:hidden;background:white;border-radius:16px;border:1px solid #cbdce5}
+.bar{background:#133853;color:white;padding:13px 22px;font-size:14px}
+.bar button,.bar select{background:#204865;color:white;border-color:#7492a9;font-size:13px;padding:5px 11px}
+.bar span{color:#cfdfeb}.bar b{color:#fbe29a}.bar button:hover{border-color:#fff}
+.work{display:grid;grid-template-columns:42% 58%}
+figure{display:flex;flex-direction:column;justify-content:center;background:#dceaf1;padding:14px 8px 19px}
+#bed{display:block;width:100%;max-width:462px;margin:auto}
+figcaption{text-align:center;font-size:13px;color:#34536c}
+.content{padding:22px 27px 16px;min-width:0}
+.actions{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:10px 0}
+.actions button{padding:8px 3px;background:#f6fafc;font-size:14px}
+.actions button:hover{background:#e0f4ef}
+#hint{min-height:24px;font-size:14px;color:#365872}
+#alert{font-size:14px;color:#993a25;margin-bottom:9px}
+.stats{display:grid;grid-template-columns:1.25fr 1fr .8fr;gap:8px;padding:14px 0 12px;margin:12px 0;border-block:1px solid #cedfe7}
+.stats b{color:#086f67;display:block;font-size:22px;line-height:1.4}
+.stats b.warn,.warn{color:#ae432f}
+table{width:100%;font-size:14px;border-collapse:collapse;margin:5px 0 13px}
+td,th{padding:6px;text-align:right;border-bottom:1px solid #dce7ed;white-space:nowrap}
+td:first-child,th:first-child{text-align:left}th{font-size:13px;color:#48647a;font-weight:400}
+canvas{width:100%;display:block;height:80px;margin:4px 0 5px}
+.sensors{color:#45647b;font-size:13px;justify-content:space-between}
+.foot{display:grid;grid-template-columns:1.2fr 1fr;gap:30px;padding:21px 25px;border-top:1px solid #cbdce5}
+#events{height:152px;overflow-y:auto;scrollbar-width:thin;margin-top:8px}
+.event{display:flex;gap:14px;align-items:baseline;border-top:1px solid #e1ebef;padding:6px 0;font-size:14px}
+.event span{color:#55768c;font-size:13px}.turn,.warm{color:#086f67}.cool,.fault,.gap{color:#ae432f}
+#buttons2{margin:10px 0}.foot button{font-size:14px}
+footer{padding:12px 0;color:#526d7e;font-size:13px}
+@media(max-width:900px){.work{grid-template-columns:40% 60%}.content{padding:15px}button{font-size:14px}.stats b{font-size:19px}.sensors{gap:5px}.foot{padding:15px;gap:16px}figcaption{padding:0 10px}}
+@media(max-width:710px){.work,.foot{display:flex;flex-direction:column}header{gap:13px}h1{font-size:23px}.bar{padding:12px}.bar span{font-size:12px}.actions button{font-size:13px}table{font-size:13px}th{font-size:12px}th,td{padding:6px 2px}#bed{max-width:345px}figure{padding:6px}.content{padding:13px}.stats b{font-size:17px}.stats small{font-size:12px}main{padding:13px 0}.buttons{gap:6px}.buttons button{padding:6px 9px}}
+</style>
+<main>
+<header>
+<div><h1>可拆卸式智能感知被套</h1><p class="sub">CoverLab 1.1　单人实验台 · 150 × 200 cm</p></div>
+<div class="buttons"><button id="usb">连接 USB</button><button id="ble">连接蓝牙</button><button id="demo">重置模拟</button><button hidden id="stop">结束采集</button><a href="docs/assembly.pdf" target="_blank" rel="noopener">装配图 ↗</a></div>
+</header>
+<div id="alert" class="warn" role="status"></div>
+<section class="unit">
+<div class="bar">
+<div class="buttons"><b id="source">模拟数据</b><span id="clock"></span><span id="quality"></span></div>
+<div class="buttons"><select aria-label="模拟速度" id="speed"><option value="1">1 倍速</option><option value="5" selected>5 倍速</option><option value="15">15 倍速</option></select><button id="pause">暂停</button><button id="calibrate">平铺标定</button><button id="export">导出记录</button></div>
+</div>
+<div class="work">
+<figure><svg id="bed" viewBox="0 0 460 483" role="img" aria-label="可拆内衬，左侧出线，三排温度、加速度和电阻式拉伸带"></svg>
+<figcaption>内衬局部俯视 · 上方为被头，左边接床侧采集盒<br>圆点显示加速度计横向倾角，外侧读数为温度</figcaption></figure>
+<div class="content">
+<div class="line"><h2 id="actionTitle">模拟动作</h2><small id="calstate"></small></div>
+<div class="actions" id="actions">
+<button data-act="back">仰卧</button><button data-act="left">左侧卧</button><button data-act="right">右侧卧</button><button data-act="front">俯卧</button>
+<button data-act="pull">只拉被子</button><button data-act="knee">掀开膝区</button><button data-act="open">全部掀开</button><button data-act="close">重新盖好</button>
+</div>
+<p id="hint"></p>
+<div class="stats">
+<div><small>稳定姿势估计</small><b id="pose"></b></div>
+<div><small>升温区域</small><b id="cover"></b></div>
+<div><small>疑似翻身</small><b id="turns"></b></div>
+</div>
+<div class="line"><h3>被套内侧</h3><small>拉伸带显示相对电阻变化</small></div>
+<table><thead><tr><th>区域</th><th>左温 °C</th><th>右温 °C</th><th>ΔR / R₀</th><th>热状态</th></tr></thead><tbody id="rows"></tbody></table>
+<div class="line"><h3>最近 60 秒的被面活动</h3><small id="energy"></small></div>
+<canvas id="wave" aria-label="每秒三轴活动强度曲线，虚线为 17 mg"></canvas>
+<div class="sensors"><span id="valid"></span><span id="err"></span><span>虚线 17 mg</span></div>
+</div>
+</div>
+<div class="foot">
+<div><div class="line"><h2>实验记录</h2><small>起始时刻 · 新记录在上</small></div><div id="events"></div></div>
+<div><h2 id="helpTitle">先试一次翻身</h2>
+<p id="help" class="sub"></p>
+<div class="buttons" id="buttons2"><button id="scripted" class="primary">一键跑 242 秒实验</button><button id="fault">模拟 S02 断线</button><button id="raw">导出原始帧</button><button id="log">导出事件</button></div>
+<p class="sub">温度只反映局部热状态，有明显滞后。拉伸值不等于人体压力。当前睡姿模型仅在合成数据上训练。</p>
+</div>
+</div>
+</section>
+<footer>数据仅在本页内存中处理，关闭页面前请导出。USB 仅作无人台架调试。实物有人试验请用电池和蓝牙，保持清醒并有人看护。</footer>
+</main>
+<script>/*MODEL*/</script>
+<script>/*core*/</script>
+<script>/*rig*/</script>
+<script>/*ui*/</script>
+</html>

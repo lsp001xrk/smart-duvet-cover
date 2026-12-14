@@ -1,0 +1,9 @@
+Board: ESP32-C3-DevKitM-1 with 4 MB flash, UART bridge
+Core: esp32:esp32 3.3.0
+Arduino CLI 1.3.1
+FQBN: esp32:esp32:esp32c3:CDCOnBoot=default
+Default partition, full merged flash image at 0x0. Overwrites previous contents.
+Application: 666714 / 1310720 bytes
+Static RAM: 23328 / 327680 bytes
+Built locally, not flashed or tested on a physical board.
+GCC C/C++ extra flags: -ffile-prefix-map=<Arduino15 path>=Arduino15 -ffile-prefix-map=<temporary directory>=build

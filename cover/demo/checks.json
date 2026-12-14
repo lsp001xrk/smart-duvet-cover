@@ -1,0 +1,224 @@
+{
+  "type": "合成信号台架脚本，不是实物或真人测试",
+  "tests": [
+    "C++ 固件头与 JS 字节序、CRC、温度换算",
+    "串口分段、启动杂字节、单比特损坏后重新同步",
+    "BLE 默认 MTU 五分片、乱序丢弃、整帧接收",
+    "输入开路或短路不可当成正常温度",
+    "四个标准姿势与 NumPy 参考输出一致",
+    "断点、缺失传感器、非水平放置阻止标定",
+    "完整台架脚本，平铺、覆盖、翻身、拉被、掀膝、完全掀开及回盖",
+    "掀开后温度尚未下降，布面趋平时已停止给出姿势",
+    "同一批模拟字节经 BLE 五分片重放得到一致的事件"
+  ],
+  "frames": 6050,
+  "seconds": 242,
+  "trace": [
+    {
+      "stimulus": "flat",
+      "seconds": 21,
+      "at_s": 20.96,
+      "pose": "覆盖未确认",
+      "heat": [
+        null,
+        null,
+        null
+      ],
+      "turns": 0
+    },
+    {
+      "stimulus": "close",
+      "seconds": 32,
+      "at_s": 52.96,
+      "pose": "仰卧",
+      "heat": [
+        true,
+        true,
+        true
+      ],
+      "turns": 0
+    },
+    {
+      "stimulus": "left",
+      "seconds": 12,
+      "at_s": 64.96,
+      "pose": "左侧卧",
+      "heat": [
+        true,
+        true,
+        true
+      ],
+      "turns": 1
+    },
+    {
+      "stimulus": "pull",
+      "seconds": 10,
+      "at_s": 74.96,
+      "pose": "左侧卧",
+      "heat": [
+        true,
+        true,
+        true
+      ],
+      "turns": 1
+    },
+    {
+      "stimulus": "knee",
+      "seconds": 58,
+      "at_s": 132.96,
+      "pose": "左侧卧",
+      "heat": [
+        true,
+        true,
+        false
+      ],
+      "turns": 1
+    },
+    {
+      "stimulus": "open",
+      "seconds": 62,
+      "at_s": 194.96,
+      "pose": "覆盖未确认",
+      "heat": [
+        false,
+        false,
+        false
+      ],
+      "turns": 1
+    },
+    {
+      "stimulus": "close",
+      "seconds": 35,
+      "at_s": 229.96,
+      "pose": "左侧卧",
+      "heat": [
+        true,
+        true,
+        true
+      ],
+      "turns": 1
+    },
+    {
+      "stimulus": "back",
+      "seconds": 12,
+      "at_s": 241.96,
+      "pose": "仰卧",
+      "heat": [
+        true,
+        true,
+        true
+      ],
+      "turns": 2
+    }
+  ],
+  "events": [
+    {
+      "time": 0,
+      "start": 0,
+      "kind": "cal",
+      "text": "保持展开、静置 20 秒"
+    },
+    {
+      "time": 19.96,
+      "start": 19.96,
+      "kind": "cal",
+      "text": "展开基线已保存，可以盖上被套"
+    },
+    {
+      "time": 28.96,
+      "start": 21,
+      "kind": "motion",
+      "text": "被面动作，缺少稳定覆盖前后窗"
+    },
+    {
+      "time": 31.96,
+      "start": 31.96,
+      "kind": "warm",
+      "text": "胸区升温"
+    },
+    {
+      "time": 32.96,
+      "start": 32.96,
+      "kind": "warm",
+      "text": "髋区升温"
+    },
+    {
+      "time": 33.96,
+      "start": 33.96,
+      "kind": "warm",
+      "text": "膝区升温"
+    },
+    {
+      "time": 60.96,
+      "start": 53,
+      "kind": "turn",
+      "text": "疑似翻身 仰卧 → 左侧卧 · 0.351 g"
+    },
+    {
+      "time": 71.96,
+      "start": 65,
+      "kind": "motion",
+      "text": "一般被面动作 · 0.001 g"
+    },
+    {
+      "time": 82.96,
+      "start": 75,
+      "kind": "motion",
+      "text": "一般被面动作 · 0.281 g"
+    },
+    {
+      "time": 115.96,
+      "start": 115.96,
+      "kind": "cool",
+      "text": "膝区降温，检查是否掀开"
+    },
+    {
+      "time": 140.96,
+      "start": 133,
+      "kind": "motion",
+      "text": "被面动作，缺少稳定覆盖前后窗"
+    },
+    {
+      "time": 176.96,
+      "start": 176.96,
+      "kind": "cool",
+      "text": "髋区降温，检查是否掀开"
+    },
+    {
+      "time": 178.96,
+      "start": 178.96,
+      "kind": "cool",
+      "text": "胸区降温，检查是否掀开"
+    },
+    {
+      "time": 202.96,
+      "start": 195,
+      "kind": "motion",
+      "text": "被面动作，缺少稳定覆盖前后窗"
+    },
+    {
+      "time": 204.96,
+      "start": 204.96,
+      "kind": "warm",
+      "text": "胸区升温"
+    },
+    {
+      "time": 205.96,
+      "start": 205.96,
+      "kind": "warm",
+      "text": "髋区升温"
+    },
+    {
+      "time": 207.96,
+      "start": 207.96,
+      "kind": "warm",
+      "text": "膝区升温"
+    },
+    {
+      "time": 237.96,
+      "start": 230,
+      "kind": "turn",
+      "text": "疑似翻身 左侧卧 → 仰卧 · 0.351 g"
+    }
+  ]
+}
